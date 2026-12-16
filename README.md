@@ -7,7 +7,20 @@ A tiny Windows tray app that shows the battery level of connected game controlle
   lowest controller: green ≥ 60%, yellow ≥ 30%, orange ≥ 15%, red below. A lightning bolt
   means charging; a red X means no controller is connected.
 - A notification appears when a controller drops to 15%.
-- Starts with Windows (toggle in the menu). Idles at under 1 MB of RAM.
+- Starts with Windows (toggle in the menu). Idles at under 1 MB of RAM (see [Performance](#performance)).
+
+## Performance
+
+Measured over 5 minutes (10 scans) with a DualSense connected over USB, on Windows 11:
+
+| | |
+|---|---|
+| CPU | under 0.01% of one core: 16 ms of CPU time in 5 minutes |
+| RAM in use | 0.7 MB idle, up to 2.4 MB for a moment during a scan |
+| RAM reserved | 13.5 MB, mostly the .NET runtime, which Windows keeps paged out while idle |
+
+ConMon only wakes to scan, every 30 seconds or when a device is plugged in or removed, and
+hands its unused memory back to Windows after each scan.
 
 ## Supported controllers
 
