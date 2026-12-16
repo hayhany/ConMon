@@ -1,5 +1,4 @@
-# ConMon
-
+# ConMon (Controller-Monitor)
 A tiny Windows tray app that shows the battery level of connected game controllers.
 
 - **Hover** the tray icon for each controller's battery; **click** it for the menu.
