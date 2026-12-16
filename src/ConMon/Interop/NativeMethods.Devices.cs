@@ -48,6 +48,9 @@ internal static partial class NativeMethods
     [DllImport("hid.dll", SetLastError = true)]
     public static extern bool HidD_GetFeature(IntPtr device, byte[] buffer, int length);
 
+    [DllImport("hid.dll", SetLastError = true)]
+    public static extern bool HidD_SetOutputReport(IntPtr device, byte[] buffer, int length);
+
     // ---- setupapi.dll -----------------------------------------------------------------------
 
     [StructLayout(LayoutKind.Sequential)]

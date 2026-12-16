@@ -17,6 +17,7 @@ internal sealed class HidDeviceInfo
     public ushort UsagePage { get; init; }
     public ushort Usage { get; init; }
     public int InputReportLength { get; init; }
+    public int OutputReportLength { get; init; }
     public int FeatureReportLength { get; init; }
 
     /// <summary>Joystick (0x04) or gamepad (0x05) on the Generic Desktop usage page.</summary>
@@ -130,6 +131,7 @@ internal static class HidEnumerator
                 UsagePage = caps.UsagePage,
                 Usage = caps.Usage,
                 InputReportLength = caps.InputReportByteLength,
+                OutputReportLength = caps.OutputReportByteLength,
                 FeatureReportLength = caps.FeatureReportByteLength,
             };
         }

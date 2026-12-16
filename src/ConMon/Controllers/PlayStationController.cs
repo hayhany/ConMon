@@ -133,6 +133,94 @@ internal static class PlayStationController
         return status;
     }
 
+    // ---- lightbar ------------------------------------------------------------------------------
+
+    private const byte DualSenseUsbOutput = 0x02, DualSenseBtOutput = 0x31;
+    private const byte DualShock4UsbOutput = 0x05, DualShock4BtOutput = 0x11;
+    private const int BluetoothOutputLength = 78;   // both models; ends with a CRC32
+
+    /// <summary>Size of a buffer that can hold any lightbar report for this device.</summary>
+    public static int LightbarBufferLength(HidDeviceInfo device) =>
+        Math.Max(Math.Max(device.OutputReportLength, BluetoothOutputLength), 64);
+
+    /// <summary>
+    /// Fills <paramref name="report"/> with an output report that sets only the lightbar colour
+    /// (rumble and other outputs are flagged as unchanged). Returns the report's protocol length.
+    /// </summary>
+    /// <param name="releaseLightbar">DualSense: end the startup light animation so the colour can take over.</param>
+    /// <param name="sequence">DualSense over Bluetooth: a 4-bit counter, incremented per report.</param>
+    public static int BuildLightbarReport(HidDeviceInfo device, byte[] report, byte red, byte green, byte blue,
+        bool releaseLightbar, int sequence)
+    {
+        Array.Clear(report, 0, report.Length);
+        bool bluetooth = device.IsBluetooth;
+
+        if (IsDualSense(device.ProductId))
+        {
+            int common;  // start of dualsense_output_report_common
+            if (bluetooth)
+            {
+                report[0] = DualSenseBtOutput;
+                report[1] = (byte)((sequence & 0x0F) << 4);
+                report[2] = 0x10;                       // DS_OUTPUT_TAG
+                common = 3;
+            }
+            else
+            {
+                report[0] = DualSenseUsbOutput;
+                common = 1;
+            }
+            report[common + 1] = 0x04;                  // valid_flag1: LIGHTBAR_CONTROL_ENABLE
+            if (releaseLightbar)
+            {
+                report[common + 38] = 0x02;             // valid_flag2: LIGHTBAR_SETUP_CONTROL_ENABLE
+                report[common + 41] = 0x02;             // lightbar_setup: LIGHT_OUT (fade out the startup pulse)
+            }
+            report[common + 44] = red;
+            report[common + 45] = green;
+            report[common + 46] = blue;
+            if (!bluetooth) return Math.Max(common + 47, device.OutputReportLength);
+        }
+        else
+        {
+            int common;  // start of ds4_output_report_common
+            if (bluetooth)
+            {
+                report[0] = DualShock4BtOutput;
+                report[1] = 0xC0;                       // hw_control: HID | CRC32
+                common = 3;
+            }
+            else
+            {
+                report[0] = DualShock4UsbOutput;
+                common = 1;
+            }
+            report[common] = 0x02;                      // valid_flag0: LED
+            report[common + 5] = red;
+            report[common + 6] = green;
+            report[common + 7] = blue;
+            if (!bluetooth) return Math.Max(32, device.OutputReportLength);
+        }
+
+        // Bluetooth output reports end with a CRC32 of 0xA2 (HID output header) + the report.
+        uint crc = Crc32(0xFFFFFFFF, 0xA2);
+        for (int i = 0; i < BluetoothOutputLength - 4; i++) crc = Crc32(crc, report[i]);
+        crc = ~crc;
+        report[74] = (byte)crc;
+        report[75] = (byte)(crc >> 8);
+        report[76] = (byte)(crc >> 16);
+        report[77] = (byte)(crc >> 24);
+        return BluetoothOutputLength;
+    }
+
+    private static uint Crc32(uint crc, byte value)
+    {
+        crc ^= value;
+        for (int bit = 0; bit < 8; bit++)
+            crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+        return crc;
+    }
+
     // e.g. "BTHENUM\{00001124-...}_VID&0002054C_PID&0CE6\7&6A05F28&0&48188D8B1937_C00000000"
     private static string MacFromBluetoothInstanceId(string instanceId)
     {

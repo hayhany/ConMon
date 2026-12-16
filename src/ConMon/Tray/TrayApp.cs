@@ -24,10 +24,11 @@ internal sealed class TrayApp
     private const int HoverRefreshSeconds = 10;
     private const int LowBatteryPercent = 15, LowBatteryResetPercent = 20;
 
-    private const int MenuRefresh = 100, MenuStartWithWindows = 101, MenuPlayStationReports = 102, MenuExit = 103;
+    private const int MenuRefresh = 100, MenuStartWithWindows = 101, MenuPlayStationReports = 102, MenuExit = 103, MenuRainbow = 104;
     private const string WindowClassName = "ConMonTrayWindow";
 
     private readonly ControllerScanner scanner = new();
+    private readonly RainbowLightbar rainbow = new();
     private readonly AutoResetEvent scanRequested = new(false);
     private readonly object sync = new();
     private readonly HashSet<string> lowBatteryWarned = new();
@@ -59,12 +60,14 @@ internal sealed class TrayApp
         new Thread(ScanLoop, maxStackSize: 256 * 1024) { IsBackground = true, Name = "Scanner" }.Start();
         NativeMethods.SetTimer(hwnd, (IntPtr)TimerPoll, PollIntervalMs, IntPtr.Zero);
         RequestScan();
+        if (AppSettings.RainbowLightbar) rainbow.Start();
 
         while (NativeMethods.GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
         {
             NativeMethods.TranslateMessage(ref msg);
             NativeMethods.DispatchMessage(ref msg);
         }
+        rainbow.Stop();
         trayIcon.Dispose();
     }
 
@@ -134,6 +137,7 @@ internal sealed class TrayApp
 
             case WM_APP_SCANNED:
                 lock (sync) controllers = latestScan;
+                rainbow.DevicesChanged();
                 RefreshIcon();
                 WarnAboutLowBatteries();
                 TrimMemory();
@@ -221,6 +225,7 @@ internal sealed class TrayApp
         NativeMethods.AppendMenu(menu, Checked(AppSettings.StartWithWindows), MenuStartWithWindows, "Start with Windows");
         NativeMethods.AppendMenu(menu, Checked(scanner.EnablePlayStationFullReports), MenuPlayStationReports,
             "Enable PlayStation battery reports over Bluetooth");
+        NativeMethods.AppendMenu(menu, Checked(rainbow.IsRunning), MenuRainbow, "Rainbow Road (Playstation)");
         NativeMethods.AppendMenu(menu, NativeMethods.MF_SEPARATOR, 0, null);
         NativeMethods.AppendMenu(menu, NativeMethods.MF_STRING, MenuExit, "Exit");
 
@@ -245,6 +250,12 @@ internal sealed class TrayApp
                 AppSettings.EnablePlayStationFullReports = enable;
                 scanner.EnablePlayStationFullReports = enable;
                 RequestScan();
+                break;
+            case MenuRainbow:
+                bool on = !rainbow.IsRunning;
+                AppSettings.RainbowLightbar = on;
+                if (on) rainbow.Start();
+                else rainbow.Stop();
                 break;
             case MenuExit:
                 NativeMethods.DestroyWindow(hwnd);

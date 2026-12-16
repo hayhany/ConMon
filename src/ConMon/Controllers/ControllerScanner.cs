@@ -143,7 +143,7 @@ internal sealed class ControllerScanner
     }
 
     /// <summary>Virtual pads (ViGEm / DS4Windows, Windows' synthetic gamepad) mirror real ones; skip them.</summary>
-    private static bool IsVirtual(uint devInst)
+    public static bool IsVirtual(uint devInst)
     {
         foreach (uint node in DeviceNode.SelfAndAncestors(devInst, 5))
         {

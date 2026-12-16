@@ -63,6 +63,22 @@ internal static class AppSettings
         }
     }
 
+    /// <summary>"Rainbow road": cycle the lightbar colour of PlayStation controllers.</summary>
+    public static bool RainbowLightbar
+    {
+        get
+        {
+            using RegistryKey key = Registry.CurrentUser.OpenSubKey(AppKeyPath);
+            object value = key?.GetValue("RainbowLightbar");
+            return value != null && Convert.ToInt32(value) != 0;
+        }
+        set
+        {
+            using RegistryKey key = Registry.CurrentUser.CreateSubKey(AppKeyPath);
+            key.SetValue("RainbowLightbar", value ? 1 : 0, RegistryValueKind.DWord);
+        }
+    }
+
     /// <summary>Whether the taskbar uses the light theme.</summary>
     public static bool LightTaskbar
     {

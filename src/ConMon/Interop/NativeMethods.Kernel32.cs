@@ -27,6 +27,9 @@ internal static partial class NativeMethods
     public static extern bool ReadFile(IntPtr file, IntPtr buffer, int bytesToRead, IntPtr bytesRead, IntPtr overlapped);
 
     [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool WriteFile(IntPtr file, IntPtr buffer, int bytesToWrite, IntPtr bytesWritten, IntPtr overlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     public static extern bool GetOverlappedResult(IntPtr file, IntPtr overlapped, out int bytesTransferred, bool wait);
 
     [DllImport("kernel32.dll")]

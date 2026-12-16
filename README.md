@@ -38,6 +38,16 @@ mode. Steam normally enables it; otherwise ConMon does (the same request Steam a
 Some old DirectInput-only games may not see the controller until it reconnects. Turn off
 *Enable PlayStation battery reports over Bluetooth* in the menu to prevent this.
 
+## Rainbow road
+
+Tick *Rainbow Road (Playstation)* in the menu to smoothly cycle the lightbar of every connected DualSense,
+DualSense Edge and DualShock 4 through the colour wheel (USB or Bluetooth). The setting is
+remembered; turning it off, or exiting, sets the lightbars back to blue. While on, ConMon sends
+about 30 small lightbar updates a second per controller. Only the lightbar is changed; rumble
+and the other lights are untouched. A game or Steam that sets the lightbar itself will fight
+over it, so turn the mode off while playing those. Over Bluetooth this also switches the
+controller to full reports, just like the battery option above.
+
 ## Build
 
 Requires the .NET SDK (any recent version) and the .NET Framework 4.8 targeting pack
