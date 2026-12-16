@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Regenerates the tray icons in src/ConMon/Icons (and the app icon) from code.
+    Not part of the app: run it only when you want to redraw the icons from scratch,
+    since it overwrites any manual edits. Run it with "dotnet run" and the project
+    option pointing at tools/IconGenerator (see README.md).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ConMon.IconGenerator</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

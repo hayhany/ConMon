@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 ships with Windows 10/11: no runtime to install, smallest memory footprint. -->
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ConMon</RootNamespace>
+    <AssemblyName>ConMon</AssemblyName>
+
+    <!-- 32-bit process: smaller pointers, smaller working set. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>true</Prefer32Bit>
+
+    <ApplicationIcon>Resources\ConMon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <Product>ConMon</Product>
+    <AssemblyTitle>ConMon - controller battery monitor</AssemblyTitle>
+    <Description>Tray app that shows the battery level of connected game controllers.</Description>
+    <Version>1.0.0</Version>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Tray icons: edit the .ico files in Icons/ and rebuild. See IconLibrary for the file names. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\**\*.ico" LogicalName="Icons/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
